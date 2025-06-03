@@ -7,15 +7,29 @@ import org.bson.Document;
 import org.openqa.selenium.*;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 public class Main {
     public static int tweetsProcessed = 0;
+    public static long startTime = System.currentTimeMillis();
     public static void main(String[] args) throws InterruptedException {
-        String user = "pipkinpippa";
+        Thread.sleep(1000);
+        String user = "shirotakani";
         String url = "https://x.com/search?q=(from%3A" + user + ")&src=typed_query&f=live";
         List<String> botCredentials = List.of("scraperkuro@gmail.com", "KuroScraper", "scraperkuro");
+
+        boolean processFromHistory = true;
+
+        if (processFromHistory){
+            List<File> dirs = Arrays.stream(new File("src/main/resources/history").listFiles()).toList();
+            for (int i = 0; i < dirs.size(); i++){
+                System.out.println("Procesando peticiones de la carpeta " + dirs.get(i).getName());
+                Misc.processFromHistory(dirs.get(i).getName());
+            }
+            return;
+        }
 
         BrowserMobProxy proxy = new BrowserMobProxyServer();
         proxy.start(0);
@@ -68,7 +82,7 @@ public class Main {
                     Thread.sleep(500);
                     Long newHeight = (Long) js.executeScript("return document.body.scrollHeight;");
 
-                    System.out.println("Diferencia en altura: " + (newHeight - oldHeight));
+                    System.out.println("Diferencia en altura: " + (newHeight - oldHeight) + " " + newHeight + " " + oldHeight);
 
                     if (newHeight - oldHeight == 0){
                         tries++;
@@ -90,14 +104,12 @@ public class Main {
 
             System.out.println("Procesando respuestas obtenidas");
             for (int i = 0; i < harList.size(); i++) {
-                System.out.println("Se han procesado " + tweetsProcessed + " tweets");
                 String response = harList.get(i).getResponse().getContent().getText();
+                Misc.export(response, i);
                 if (Objects.equals(response, "Rate limit exceeded")){
                     manageTweets(Document.parse(harList.get(i).getResponse().getContent().getText()).toJson());
-                }else {
-                    System.out.println("Esta cuenta no puede acceder a mas tweets en este momento, por favor intentelo de nuevo con otra cuenta o mas tarde");
-                    break;
                 }
+                System.out.println("Se han procesado " + tweetsProcessed + " tweets");
             }
         } catch (InterruptedException e) {
             System.out.println("Ha ocurrido un error durante el funcionamiento del programa");

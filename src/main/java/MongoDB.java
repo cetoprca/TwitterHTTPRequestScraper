@@ -22,12 +22,12 @@ public class MongoDB {
                     if (result == null){
                         System.out.println("Insertando tweet");
                         collection.insertOne(document);
-                        Main.tweetsProcessed++;
+                        Main.tweetsProcessed += 1;
                     }else if (upsert){
                         System.out.println("Actualizando tweet");
                         collection.deleteOne(filter);
                         collection.insertOne(document);
-                        Main.tweetsProcessed++;
+                        Main.tweetsProcessed += 1;
                     }
                 }else {
                     Document filter = Document.parse("{rest_id: '" + document.get("rest_id").toString() + "'}");
